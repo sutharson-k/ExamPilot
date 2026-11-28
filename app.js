@@ -225,8 +225,17 @@ function getDayName(dateStr) {
   return d.toLocaleDateString('en-US', { weekday: 'short' });
 }
 
+// Serialize a Date as a local YYYY-MM-DD key. Using toISOString() here would
+// shift dates by a day in timezones east of UTC (e.g. IST, UTC+05:30).
+function toDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function getToday() {
-  return new Date().toISOString().split('T')[0];
+  return toDateKey(new Date());
 }
 
 function daysBetween(date1, date2) {
@@ -242,7 +251,7 @@ function isToday(dateStr) {
 function addDays(dateStr, days) {
   const d = new Date(dateStr + 'T00:00:00');
   d.setDate(d.getDate() + days);
-  return d.toISOString().split('T')[0];
+  return toDateKey(d);
 }
 
 function getWeekDates(offset) {
@@ -254,7 +263,7 @@ function getWeekDates(offset) {
   for (let i = 0; i < 7; i++) {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
-    dates.push(d.toISOString().split('T')[0]);
+    dates.push(toDateKey(d));
   }
   return dates;
 }
